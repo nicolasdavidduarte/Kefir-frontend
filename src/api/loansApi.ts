@@ -1,10 +1,12 @@
 import { apiFetch } from "./http"
 import type { Loan, LoanRequest } from "../types/Loan.ts"
+import type {PageResponse} from "../types/PageResponse.ts";
 
 const loanPath = "/loans";
 
-export function fetchLoans(): Promise<Loan[]> {
-    return apiFetch<Loan[]>(loanPath)
+export async function fetchLoans(): Promise<Loan[]> {
+    const response = await apiFetch<PageResponse<Loan>>(loanPath)
+    return response.content
 }
 
 export function createLoan(loanRequest: LoanRequest): Promise<Loan>{

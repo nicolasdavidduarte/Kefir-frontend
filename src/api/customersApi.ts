@@ -1,10 +1,12 @@
 import { apiFetch } from "./http"
 import type { Customer, CustomerCreationRequest } from "../types/Customer"
+import type {PageResponse} from "../types/PageResponse.ts";
 
 const customerPath = "/customers";
 
-export function fetchCustomers(): Promise<Customer[]> {
-    return apiFetch<Customer[]>(customerPath)
+export async function fetchCustomers(): Promise<Customer[]> {
+    const response = await apiFetch<PageResponse<Customer>>(customerPath)
+    return response.content
 }
 
 export function fetchCustomersByNameOrDocument(customerQuery: string): Promise<Customer[]> {
