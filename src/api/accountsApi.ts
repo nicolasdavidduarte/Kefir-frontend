@@ -1,10 +1,12 @@
 import { apiFetch } from "./http"
 import type { Account, AccountRequest } from "../types/Account"
+import type {PageResponse} from "../types/PageResponse.ts";
 
 const accountPath = "/accounts";
 
-export function fetchAccounts(): Promise<Account[]> {
-    return apiFetch<Account[]>(accountPath)
+export async function fetchAccounts(): Promise<Account[]> {
+    const response = await apiFetch<PageResponse<Account>>(accountPath)
+    return response.content
 }
 
 export function fetchAccountsByCustomerId(customerId: number): Promise<Account[]> {
