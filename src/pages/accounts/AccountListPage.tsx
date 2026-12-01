@@ -6,8 +6,10 @@ import AccountTable from "../../components/accounts/AccountTable.tsx";
 import AccountDetailPage from "./AccountDetailPage.tsx";
 import NewAccountPage from "../accounts/NewAccountPage.tsx";
 import type {AccountRequest} from "../../types/Account.ts";
+import { useViewport } from "../../hooks/useViewport.ts";
 
 export default function AccountListPage() {
+    const { isMobile } = useViewport();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -92,12 +94,18 @@ export default function AccountListPage() {
 
     return (
         <div style={styles.container}>
-            <div style={styles.tableHeader}>
+            <div style={{
+                ...styles.tableHeader,
+                ...(isMobile ? styles.tableHeaderMobile : {})
+            }}>
                 <div>
                     <h2 style={{ margin: 0, color: '#0f172a', fontSize: '18px', fontWeight: '600' }}>Accounts</h2>
                     <p style={{ margin: '4px 0 0 0', color: '#64748b', fontSize: '13px' }}>Manage customer accounts</p>
                 </div>
-                <button onClick={() => setIsCreating(true)} style={styles.addBtn}>
+                <button onClick={() => setIsCreating(true)} style={{
+                    ...styles.addBtn,
+                    ...(isMobile ? styles.addBtnMobile : {})
+                }}>
                     + New Account
                 </button>
             </div>
@@ -114,13 +122,17 @@ export default function AccountListPage() {
                     />
 
                     {totalPages > 1 && (
-                        <div style={styles.paginationContainer}>
+                        <div style={{
+                            ...styles.paginationContainer,
+                            ...(isMobile ? styles.paginationContainerMobile : {})
+                        }}>
                             <button
                                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                 disabled={currentPage === 1}
                                 style={{
                                     ...styles.pageBtn,
-                                    ...(currentPage === 1 ? styles.disabledBtn : {})
+                                    ...(currentPage === 1 ? styles.disabledBtn : {}),
+                                    ...(isMobile ? styles.pageBtnMobile : {})
                                 }}
                             >
                                 Previous
@@ -135,7 +147,8 @@ export default function AccountListPage() {
                                 disabled={currentPage === totalPages}
                                 style={{
                                     ...styles.pageBtn,
-                                    ...(currentPage === totalPages ? styles.disabledBtn : {})
+                                    ...(currentPage === totalPages ? styles.disabledBtn : {}),
+                                    ...(isMobile ? styles.pageBtnMobile : {})
                                 }}
                             >
                                 Next
@@ -163,6 +176,11 @@ const styles: { [key: string]: React.CSSProperties } = {
         paddingBottom: '16px',
         borderBottom: '1px solid #f1f5f9'
     },
+    tableHeaderMobile: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: '12px'
+    },
     addBtn: {
         backgroundColor: '#0f172a',
         color: '#ffffff',
@@ -173,12 +191,23 @@ const styles: { [key: string]: React.CSSProperties } = {
         fontWeight: '500',
         fontSize: '13px'
     },
+    addBtnMobile: {
+        width: '100%',
+        minHeight: '44px',
+        padding: '10px 16px',
+        fontSize: '14px',
+        textAlign: 'center'
+    },
     paginationContainer: {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
         gap: '16px',
         marginTop: '20px'
+    },
+    paginationContainerMobile: {
+        flexWrap: 'wrap',
+        gap: '10px'
     },
     pageBtn: {
         backgroundColor: '#ffffff',
@@ -189,6 +218,10 @@ const styles: { [key: string]: React.CSSProperties } = {
         cursor: 'pointer',
         fontWeight: '500',
         fontSize: '13px'
+    },
+    pageBtnMobile: {
+        padding: '8px 14px',
+        minHeight: '40px'
     },
     disabledBtn: {
         backgroundColor: '#f8fafc',

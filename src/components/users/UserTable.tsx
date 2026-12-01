@@ -38,57 +38,62 @@ export default function UserTable({ users, onUserUpdated }: Props) {
     }
 
     return (
-        <table style={styles.table}>
-            <thead>
-            <tr style={styles.theadTr}>
-                <th style={styles.th}>Username</th>
-                <th style={styles.th}>Created At</th>
-                <th style={styles.th}>Role</th>
-                <th style={styles.th}>Status</th>
-                <th style={{ ...styles.th, textAlign: 'right' }}>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            {users.map((user) => (
-                <tr key={user.id} style={styles.tbodyTr}>
-                    <td style={{ ...styles.td, fontWeight: '600', color: '#0f172a' }}>{user.username}</td>
-                    <td style={styles.td}>
-                        {formatDateTime(user.createdAt)}
-                    </td>
-                    <td style={styles.td}>
-                        {user.roles && user.roles.length > 0 ? (
-                            user.roles.map((role) => (
-                                <span key={role} style={styles.roleBadge}>
-                                        {role}
-                                    </span>
-                            ))
-                        ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '13px' }}>None</span>
-                        )}
-                    </td>
-                    <td style={styles.td}>
-                            <span style={{
-                                ...styles.statusBadge,
-                                backgroundColor: user.enabled ? '#f0fdf4' : '#fef2f2',
-                                color: user.enabled ? '#15803d' : '#b91c1c',
-                                borderColor: user.enabled ? '#bbf7d0' : '#fecaca'
-                            }}>
-                                {user.enabled ? "Active" : "Inactive"}
-                            </span>
-                    </td>
-                    <td style={{ ...styles.td, textAlign: 'right' }}>
-                        <button
-                            onClick={() => handleToggleStatus(user.id, user.enabled)}
-                            disabled={actionLoadingId === user.id}
-                            style={styles.actionBtn}
-                        >
-                            {actionLoadingId === user.id ? "Updating..." : (user.enabled ? "Deactivate" : "Activate")}
-                        </button>
-                    </td>
+        <div
+            style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}
+            className="table-scroll-container"
+        >
+            <table style={{ ...styles.table, minWidth: '650px' }}>
+                <thead>
+                <tr style={styles.theadTr}>
+                    <th style={styles.th}>Username</th>
+                    <th style={styles.th}>Created At</th>
+                    <th style={styles.th}>Role</th>
+                    <th style={styles.th}>Status</th>
+                    <th style={{ ...styles.th, textAlign: 'right' }}>Actions</th>
                 </tr>
-            ))}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                {users.map((user) => (
+                    <tr key={user.id} style={styles.tbodyTr}>
+                        <td style={{ ...styles.td, fontWeight: '600', color: '#0f172a' }}>{user.username}</td>
+                        <td style={styles.td}>
+                            {formatDateTime(user.createdAt)}
+                        </td>
+                        <td style={styles.td}>
+                            {user.roles && user.roles.length > 0 ? (
+                                user.roles.map((role) => (
+                                    <span key={role} style={styles.roleBadge}>
+                                            {role}
+                                        </span>
+                                ))
+                            ) : (
+                                <span style={{ color: '#94a3b8', fontSize: '13px' }}>None</span>
+                            )}
+                        </td>
+                        <td style={styles.td}>
+                                <span style={{
+                                    ...styles.statusBadge,
+                                    backgroundColor: user.enabled ? '#f0fdf4' : '#fef2f2',
+                                    color: user.enabled ? '#15803d' : '#b91c1c',
+                                    borderColor: user.enabled ? '#bbf7d0' : '#fecaca'
+                                }}>
+                                    {user.enabled ? "Active" : "Inactive"}
+                                </span>
+                        </td>
+                        <td style={{ ...styles.td, textAlign: 'right' }}>
+                            <button
+                                onClick={() => handleToggleStatus(user.id, user.enabled)}
+                                disabled={actionLoadingId === user.id}
+                                style={styles.actionBtn}
+                            >
+                                {actionLoadingId === user.id ? "Updating..." : (user.enabled ? "Deactivate" : "Activate")}
+                            </button>
+                        </td>
+                    </tr>
+                ))}
+                </tbody>
+            </table>
+        </div>
     );
 }
 

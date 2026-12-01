@@ -18,7 +18,11 @@ const getStatusStyle = (status: string) => {
 
 export default function CustomerTable({ customers, onSelectCustomer }: Props) {
     return (
-            <table style={styles.table}>
+        <div
+            style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}
+            className="table-scroll-container"
+        >
+            <table style={{ ...styles.table, minWidth: '650px' }}>
             <thead>
             <tr style={styles.theadTr}>
                 <th style={styles.th}>Id</th>
@@ -54,6 +58,7 @@ export default function CustomerTable({ customers, onSelectCustomer }: Props) {
             ))}
             </tbody>
         </table>
+        </div>
     );
 }
 
