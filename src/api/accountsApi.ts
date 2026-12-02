@@ -9,8 +9,9 @@ export async function fetchAccounts(): Promise<Account[]> {
     return response.content
 }
 
-export function fetchAccountsByCustomerId(customerId: number): Promise<Account[]> {
-    return apiFetch<Account[]>(`${accountPath}?customerId=${customerId}`);
+export async function fetchAccountsByCustomerId(customerId: number): Promise<Account[]> {
+    const response = await apiFetch<PageResponse<Account>>(`${accountPath}?customerId=${customerId}`)
+    return response.content
 }
 
 export function createAccount(accountRequest: AccountRequest): Promise<Account>{
