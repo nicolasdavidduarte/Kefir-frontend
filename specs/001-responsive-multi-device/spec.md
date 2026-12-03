@@ -39,6 +39,7 @@ As a loan officer or account manager using a smartphone or tablet, I need to bro
 1. **Given** a user viewing an entity list (e.g., Accounts, Loans) on a smartphone, **When** the table contains multiple columns, **Then** the page layout remains intact and the table allows smooth, contained horizontal scrolling with visible scroll indicators.
 2. **Given** a tabular list on a mobile screen, **When** the user taps a record row, **Then** the selection triggers reliably and navigates to the detailed view without accidental mis-taps.
 3. **Given** a list with pagination controls, **When** viewed on mobile or tablet, **Then** pagination buttons and page indicators wrap cleanly and remain easily tap-friendly.
+4. **Given** a module list view (e.g., Customers, Accounts) on a smartphone display (< 768px), **When** header controls and action buttons (e.g., "+ New Customer") are rendered alongside search/filter controls, **Then** they must stack vertically (`flex-col`) or wrap cleanly within the screen width without pushing the parent card or viewport boundaries horizontally.
 
 ---
 
@@ -88,11 +89,12 @@ As a supervisor reviewing banking data on a tablet (portrait or landscape mode),
 - **FR-002**: System MUST eliminate document-level horizontal scrolling across all standard viewport sizes down to 320px width.
 - **FR-003**: System MUST provide an accessible navigation mechanism on compact viewports that allows opening and dismissing module navigation without obscuring main content.
 - **FR-004**: System MUST ensure all interactive elements (buttons, navigation links, dropdown options, table rows) adhere to comfortable mobile touch target dimensions (minimum 44x44px equivalent spacing) on compact displays.
-- **FR-005**: System MUST adapt tabular data displays on small viewports by containing horizontal overflow strictly within the table card container, providing clear scroll indicators.
+- **FR-005**: System MUST adapt tabular data displays on small viewports by wrapping the table in a container with isolated horizontal scroll (`overflow-x: auto`), ensuring table contents do not expand the parent page or card boundaries.
 - **FR-006**: System MUST reflow form layouts on compact screens from multi-column grid/flex structures into clean single-column formats with visible labels and action buttons.
 - **FR-007**: System MUST constrain modal dialogs, detail cards, and autocomplete dropdown overlays to remain fully visible within the active viewport on mobile devices.
 - **FR-008**: System MUST preserve active user session, form input values, and current module selection during device orientation shifts (portrait to landscape and vice versa).
 - **FR-009**: System MUST ensure top navigation bars, header sections, and user action buttons (e.g., Logout, Back) wrap or collapse cleanly without colliding with title text or branding.
+- **FR-010**: System MUST stack or wrap list action buttons, titles, and inline search/filter controls vertically on compact viewports to ensure header rows do not exceed `100%` width of the screen.
 
 ## Success Criteria *(mandatory)*
 

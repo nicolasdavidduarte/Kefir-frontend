@@ -1,7 +1,7 @@
 # Implementation Tasks: Responsive Multi-Device Display
 
 **Feature**: `001-responsive-multi-device`  
-**Plan**: [plan.md](./plan.md) | **Spec**: [spec.md](./spec.md)
+**Plan**: [plan.md](./plan.md) | **Spec**: [spec.md](./spec.md) | **Contract**: [contracts/list-views-responsive-contract.md](./contracts/list-views-responsive-contract.md)
 
 ## Phase 1: Setup (Shared Infrastructure)
 
@@ -44,25 +44,29 @@
 
 ## Phase 4: User Story 2 - Compact Data Tables and Record Browsing (Priority: P2)
 
-**Goal**: Ensure all tabular data views and list management screens remain contained within screen width, scroll horizontally inside their card container, and have touch-friendly tap targets and responsive pagination controls without breaking page boundaries.
+**Goal**: Ensure all tabular data views are wrapped in isolated horizontal scroll containers (`overflow-x: auto`) per FR-005, list view headers and action buttons stack vertically (`flex-col`) on compact screens (< 768px) per FR-010 and US2 Scenario 4, and touch-friendly tap targets and responsive pagination controls prevent any page-level horizontal overflow.
 
-**Independent Test**: In mobile viewport (375px), navigate to Accounts, Customers, Loans, and Users; verify tables scroll horizontally within their cards; verify list headers wrap cleanly; verify pagination buttons fit; verify tapping a row navigates to Detail view.
+**Independent Test**: In mobile viewport (375px), navigate to Accounts, Customers, Loans, and Users:
+1. Verify list headers (`tableHeader`) stack vertically (`flex-col`) or wrap cleanly with full-width action buttons (`+ New Customer`, `+ New Account`, etc.) without exceeding 100% card width.
+2. Verify all tables scroll horizontally strictly within their isolated wrapper container without expanding the parent card or document boundaries.
+3. Verify pagination controls wrap cleanly with touch-friendly button targets (>= 44px height).
+4. Verify tapping a record row reliably triggers navigation to the record's Detail view.
 
 ### Implementation for User Story 2
 
-- [ ] T009 [P] [US2] Add contained horizontal scroll and touch-friendly cell padding in `src/components/accounts/AccountTable.tsx`
-- [ ] T010 [P] [US2] Add contained horizontal scroll and touch-friendly cell padding in `src/components/customers/CustomerTable.tsx`
-- [ ] T011 [P] [US2] Add contained horizontal scroll and touch-friendly cell padding in `src/components/loans/LoanTable.tsx`
-- [ ] T012 [P] [US2] Add contained horizontal scroll and touch-friendly cell padding in `src/components/loans/LoanInstallmentTable.tsx`
-- [ ] T013 [P] [US2] Add contained horizontal scroll and touch-friendly cell padding in `src/components/users/UserTable.tsx`
-- [ ] T014 [P] [US2] Add contained horizontal scroll in `src/components/banks/BankTable.tsx`, `src/components/currencies/CurrencyTable.tsx`, `src/components/customerTypes/CustomerTypesTable.tsx`, and `src/components/loanTypes/LoanTypeTable.tsx`
-- [ ] T015 [P] [US2] Implement responsive header wrap and mobile pagination controls in `src/pages/accounts/AccountListPage.tsx`
-- [ ] T016 [P] [US2] Implement responsive header wrap and mobile pagination controls in `src/pages/customers/CustomerListPage.tsx`
-- [ ] T017 [P] [US2] Implement responsive header wrap and mobile pagination controls in `src/pages/loans/LoanListPage.tsx`
-- [ ] T018 [P] [US2] Implement responsive header wrap and mobile pagination controls in `src/pages/users/UserListPage.tsx`
-- [ ] T019 [P] [US2] Implement responsive header wrap and mobile pagination controls in `src/pages/banks/BankListPage.tsx`, `src/pages/currencies/CurrencyListPage.tsx`, `src/pages/customerTypes/CustomerTypeListPage.tsx`, and `src/pages/loanTypes/LoanTypeListPage.tsx`
+- [ ] T009 [P] [US2] Wrap table in isolated horizontal scroll container (`overflowX: 'auto'`) with min-width and touch-friendly cell padding in `src/components/accounts/AccountTable.tsx` per FR-005
+- [ ] T010 [P] [US2] Wrap table in isolated horizontal scroll container (`table-scroll-container`, `overflowX: 'auto'`) with min-width and touch-friendly cell padding in `src/components/customers/CustomerTable.tsx` per FR-005
+- [ ] T011 [P] [US2] Wrap table in isolated horizontal scroll container (`overflowX: 'auto'`) with min-width and touch-friendly cell padding in `src/components/loans/LoanTable.tsx` per FR-005
+- [ ] T012 [P] [US2] Wrap installment table in isolated horizontal scroll container (`overflowX: 'auto'`) with min-width and touch-friendly cell padding in `src/components/loans/LoanInstallmentTable.tsx` per FR-005
+- [ ] T013 [P] [US2] Wrap table in isolated horizontal scroll container (`table-scroll-container`, `overflowX: 'auto'`) with min-width and touch-friendly cell padding in `src/components/users/UserTable.tsx` per FR-005
+- [ ] T014 [P] [US2] Wrap catalog tables in isolated horizontal scroll containers (`overflowX: 'auto'`) in `src/components/banks/BankTable.tsx`, `src/components/currencies/CurrencyTable.tsx`, `src/components/customerTypes/CustomerTypesTable.tsx`, and `src/components/loanTypes/LoanTypeTable.tsx` per FR-005
+- [ ] T015 [P] [US2] Implement responsive vertical header stacking (`flex-col`, full-width `+ New Account` button) and mobile pagination in `src/pages/accounts/AccountListPage.tsx` per FR-010 and US2 Scenario 4
+- [ ] T016 [P] [US2] Implement responsive vertical header stacking (`flex-col`, full-width `+ New Customer` button) and mobile pagination in `src/pages/customers/CustomerListPage.tsx` per FR-010 and US2 Scenario 4
+- [ ] T017 [P] [US2] Implement responsive vertical header stacking (`flex-col`, full-width `+ New Loan` button) and mobile pagination in `src/pages/loans/LoanListPage.tsx` per FR-010 and US2 Scenario 4
+- [ ] T018 [P] [US2] Implement responsive vertical header stacking (`flex-col`, full-width `+ New User` button) and mobile pagination in `src/pages/users/UserListPage.tsx` per FR-010 and US2 Scenario 4
+- [ ] T019 [P] [US2] Implement responsive vertical header stacking (`flex-col`) and mobile pagination in `src/pages/banks/BankListPage.tsx`, `src/pages/currencies/CurrencyListPage.tsx`, `src/pages/customerTypes/CustomerTypeListPage.tsx`, and `src/pages/loanTypes/LoanTypeListPage.tsx` per FR-010
 
-**Checkpoint**: User Stories 1 AND 2 complete. Tabular browsing and pagination are functional on compact screens.
+**Checkpoint**: User Stories 1 AND 2 complete. Tabular browsing, isolated scrolling, and stacked headers are fully functional on compact screens.
 
 ---
 
@@ -118,50 +122,53 @@
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: No dependencies — can start immediately.
-- **Foundational (Phase 2)**: Depends on Phase 1 completion — BLOCKS all user stories.
-- **User Stories (Phase 3+)**: All depend on Phase 2 completion.
-  - User Story 1 (P1): Can proceed immediately after Foundational.
-  - User Story 2 (P2): Depends on Phase 2; can proceed in parallel with or after US1.
-  - User Story 3 (P3): Depends on Phase 2; can proceed in parallel with or after US1/US2.
-  - User Story 4 (P4): Depends on Phase 3, 4, 5 layouts in place.
+- **Setup (Phase 1)**: Completed (`[X]`).
+- **Foundational (Phase 2)**: Completed (`[X]`).
+- **User Story 1 (Phase 3)**: Completed (`[X]`).
+- **User Story 2 (Phase 4)**: Unblocked; can proceed immediately.
+- **User Story 3 (Phase 5)**: Can proceed in parallel with or after US2.
+- **User Story 4 (Phase 6)**: Depends on completion of layout updates in US1, US2, and US3.
 - **Polish (Phase 7)**: Depends on all user story implementations being complete.
+
+### User Story Dependencies
+
+- **User Story 1 (P1)**: Complete.
+- **User Story 2 (P2)**: Independent module list and table adjustments.
+- **User Story 3 (P3)**: Independent form and detail page adjustments.
+- **User Story 4 (P4)**: Intermediate tablet refinement across all modules.
 
 ### Parallel Opportunities
 
-- **Setup Phase**: T001 and T002 can run in parallel.
-- **Foundational Phase**: T003 and T004 can run in parallel.
-- **User Story 2 (Tables)**: T009 through T019 touch distinct component and page files and can run in parallel.
-- **User Story 3 (Forms & Details)**: T020 through T028 touch distinct page files and can run in parallel.
+- **User Story 2 (Tables & Headers)**:
+  - Table wrapping tasks (T009–T014) touch distinct component files and can run in parallel.
+  - List header and pagination tasks (T015–T019) touch distinct page files and can run in parallel.
+- **User Story 3 (Forms & Details)**:
+  - Form creation pages (T020–T023), autocomplete (T024), and detail pages (T025–T028) touch distinct files and can run in parallel.
 
 ---
 
-## Parallel Example: User Story 2 (Tables)
+## Parallel Example: User Story 2 (Tables & Headers)
 
 ```bash
-# Launch table component responsive adjustments in parallel:
-Task: "Add contained horizontal scroll and touch-friendly cell padding in src/components/accounts/AccountTable.tsx"
-Task: "Add contained horizontal scroll and touch-friendly cell padding in src/components/customers/CustomerTable.tsx"
-Task: "Add contained horizontal scroll and touch-friendly cell padding in src/components/loans/LoanTable.tsx"
-Task: "Add contained horizontal scroll and touch-friendly cell padding in src/components/users/UserTable.tsx"
+# Launch table wrapper isolation tasks in parallel:
+Task: "Wrap table in isolated horizontal scroll container (overflowX: 'auto') in src/components/customers/CustomerTable.tsx per FR-005"
+Task: "Wrap table in isolated horizontal scroll container (overflowX: 'auto') in src/components/users/UserTable.tsx per FR-005"
+Task: "Wrap table in isolated horizontal scroll container (overflowX: 'auto') in src/components/accounts/AccountTable.tsx per FR-005"
+
+# Launch list view header stacking tasks in parallel:
+Task: "Implement responsive vertical header stacking (flex-col, full-width '+ New Customer' button) in src/pages/customers/CustomerListPage.tsx per FR-010"
+Task: "Implement responsive vertical header stacking (flex-col, full-width '+ New Account' button) in src/pages/accounts/AccountListPage.tsx per FR-010"
 ```
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (User Story 1 Only)
+### Incremental Delivery Status
 
-1. Complete Phase 1: Setup (T001, T002).
-2. Complete Phase 2: Foundational (T003, T004) — unlocks story development.
-3. Complete Phase 3: User Story 1 (T005, T006, T007, T008).
-4. **STOP and VALIDATE**: Verify mobile navigation, drawer menu, and login card in 375px viewport. This delivers an immediate MVP where mobile users can navigate the application without overlapping elements!
-
-### Incremental Delivery
-
-1. Foundation ready (Phases 1 & 2).
-2. Deliver US1 (MVP: Navigation & Dashboard) → Test independently.
-3. Deliver US2 (Data Tables & List Pages) → Test independently.
-4. Deliver US3 (Forms, Autocomplete & Details) → Test independently.
-5. Deliver US4 (Tablet & Orientation Adaptation) → Test independently.
-6. Execute Polish & Quality Gates (Phase 7).
+1. **Phase 1 & 2 (Setup & Foundation)**: Complete (`[X]`).
+2. **Phase 3 (User Story 1 - MVP Shell)**: Complete (`[X]`). Mobile navigation drawer, hamburger toggle, and login viewport handling are in place.
+3. **Phase 4 (User Story 2 - Tables & Headers)**: NEXT UP. Wrap all tables in isolated scroll containers (FR-005) and stack list headers/actions vertically (FR-010, US2 Scenario 4).
+4. **Phase 5 (User Story 3 - Forms & Details)**: Reflow creation forms and detail summary grids into single-column layouts (`1fr`).
+5. **Phase 6 (User Story 4 - Tablet Adaptation)**: Optimize intermediate viewports (768px–1023px) and orientation transitions.
+6. **Phase 7 (Polish & Verification)**: Verify `npm run build`, `npm run lint`, and DevTools responsive matrix.
