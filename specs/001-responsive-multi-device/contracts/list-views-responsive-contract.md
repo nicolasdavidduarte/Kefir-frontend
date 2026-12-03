@@ -110,5 +110,5 @@ Every tabular component rendering an HTML `<table>` MUST encapsulate the table w
 ### Layout Across Viewports
 - **Mobile (`< 768px`)**:
   - `paginationContainer`: `flexWrap: 'wrap'`, `gap: '10px'`, `justifyContent: 'center'`.
-  - `pageBtn`: Minimum touch area `padding: '8px 14px'`, `minHeight: '40px'`.
+  - `pageBtn`: Minimum touch area `padding: '8px 14px'`, `minHeight: '44px'`.
   - `pageInfo`: Clean inline span positioned without overlapping button bounds.

@@ -217,7 +217,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     },
     pageBtnMobile: {
         padding: '8px 14px',
-        minHeight: '40px'
+        minHeight: '44px'
     },
     disabledBtn: {
         backgroundColor: '#f8fafc',
