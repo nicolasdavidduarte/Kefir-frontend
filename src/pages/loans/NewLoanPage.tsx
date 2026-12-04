@@ -71,13 +71,13 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
         event.preventDefault();
         setError("");
 
-        if (!loanType || !customerId || !accountId || !currencyIsoCode || !amortizationType || !principalAmount
+        const parsedAmount = principalAmount.trim() === "" ? 0 : Number(principalAmount);
+
+        if (!loanType || !customerId || !accountId || !currencyIsoCode || !amortizationType || !parsedAmount
             || !numberOfInstallments) {
             setError("All fields are required");
             return;
         }
-
-        const parsedAmount = principalAmount.trim() === "" ? 0 : Number(principalAmount);
 
         try {
             setLoading(true);
@@ -88,7 +88,7 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
                 accountId,
                 currencyIsoCode,
                 amortizationType,
-                principalAmount: Number.isNaN(parsedAmount) ? 0 : parsedAmount,
+                principalAmount: parsedAmount,
                 numberOfInstallments
             });
 
