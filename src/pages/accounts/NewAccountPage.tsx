@@ -15,7 +15,7 @@ export default function NewUserPage({ onBack, onSave }: NewAccountProps) {
     const [currencyIsoCode, setCurrencyIsoCode] = useState("");
     const [bankId, setBank] = useState<number | null>(1);
     const [bankBranchId, setBranch] = useState<number | null>(1);
-    const [initialBalance, setInitialBalance] = useState<number>(0);
+    const [initialBalance, setInitialBalance] = useState<string>("0.00");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -28,6 +28,8 @@ export default function NewUserPage({ onBack, onSave }: NewAccountProps) {
             return;
         }
 
+        const parsedBalance = initialBalance.trim() === "" ? 0 : Number(initialBalance);
+
         try {
             setLoading(true);
 
@@ -37,7 +39,7 @@ export default function NewUserPage({ onBack, onSave }: NewAccountProps) {
                 currencyIsoCode,
                 bankId,
                 bankBranchId,
-                initialBalance
+                initialBalance: Number.isNaN(parsedBalance) ? 0 : parsedBalance
             });
 
             onBack();
@@ -141,12 +143,10 @@ export default function NewUserPage({ onBack, onSave }: NewAccountProps) {
                         <label style={styles.label}>Initial Balance</label>
                         <input
                             type="number"
+                            step="any"
                             style={styles.input}
                             value={initialBalance}
-                            onChange={e => {
-                                const val = e.target.value;
-                                setInitialBalance(parseInt(val, 10) || 0);
-                            }}
+                            onChange={e => setInitialBalance(e.target.value)}
                             disabled={loading}
                         />
                     </div>

@@ -4,7 +4,6 @@ import type { Currency } from "../../types/Currency.ts";
 import { fetchCurrencies } from "../../api/currenciesApi.ts";
 import CurrencyTable from "../../components/currencies/CurrencyTable.tsx";
 import CurrencyDetailPage from "./CurrencyDetailPage.tsx";
-import { useViewport } from "../../hooks/useViewport.ts";
 
 export default function CurrencyListPage() {
     const [currencies, setCurrencies] = useState<Currency[]>([]);
