@@ -18,7 +18,7 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
     const [loadingAccounts, setLoadingAccounts] = useState(false);
     const [loanType, setLoanType] = useState("");
     const [amortizationType, setAmortizationType] = useState("");
-    const [principalAmount, setPrincipalAmount] = useState<number>(0);
+    const [principalAmount, setPrincipalAmount] = useState<string>("0.00");
     const [currencyIsoCode, setCurrencyIsoCode] = useState("");
     const [numberOfInstallments, setNumberOfInstallments] = useState<number>(0);
     const [error, setError] = useState("");
@@ -71,7 +71,9 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
         event.preventDefault();
         setError("");
 
-        if (!loanType || !customerId || !accountId || !currencyIsoCode || !amortizationType || !principalAmount
+        const parsedAmount = principalAmount.trim() === "" ? 0 : Number(principalAmount);
+
+        if (!loanType || !customerId || !accountId || !currencyIsoCode || !amortizationType || !parsedAmount
             || !numberOfInstallments) {
             setError("All fields are required");
             return;
@@ -86,7 +88,7 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
                 accountId,
                 currencyIsoCode,
                 amortizationType,
-                principalAmount,
+                principalAmount: parsedAmount,
                 numberOfInstallments
             });
 
@@ -196,11 +198,10 @@ export default function NewLoanPage({ onBack, onSave }: NewLoanProps) {
                         <label style={styles.label}>Principal Amount *</label>
                         <input
                             type="number"
+                            step="any"
                             style={styles.input}
                             value={principalAmount}
-                            onChange={e => {
-                                const val = e.target.value;
-                                setPrincipalAmount(parseInt(val, 10));}}
+                            onChange={e => setPrincipalAmount(e.target.value)}
                             disabled={loading}
                         />
                     </div>
