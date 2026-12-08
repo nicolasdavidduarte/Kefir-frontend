@@ -4,7 +4,7 @@ import { login } from "../api/authApi";
 import kefirLogo from "../assets/kefir_logo.png";
 import { useViewport } from "../hooks/useViewport.ts";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
 
 type LoginPageProps = {
     onLoginSuccess: () => void;
