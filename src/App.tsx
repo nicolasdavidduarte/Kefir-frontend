@@ -56,10 +56,18 @@ export default function App() {
     const [logoutSyncStatus, setLogoutSyncStatus] = useState<LogoutSyncStatus>("idle");
     const logoutAbortRef = useRef<AbortController | null>(null);
 
+    const clearPendingLogout = useCallback(() => {
+        const controller = logoutAbortRef.current;
+        logoutAbortRef.current = null;
+        controller?.abort();
+        setLogoutSyncStatus("idle");
+    }, []);
+
     const syncBackendLogout = useCallback(async () => {
-        logoutAbortRef.current?.abort();
+        const previousController = logoutAbortRef.current;
         const controller = new AbortController();
         logoutAbortRef.current = controller;
+        previousController?.abort();
 
         const timeoutId = window.setTimeout(() => {
             controller.abort(new DOMException("Logout request timed out", "TimeoutError"));
@@ -107,7 +115,9 @@ export default function App() {
 
     useEffect(() => {
         return () => {
-            logoutAbortRef.current?.abort();
+            const controller = logoutAbortRef.current;
+            logoutAbortRef.current = null;
+            controller?.abort();
         };
     }, []);
 
@@ -133,7 +143,7 @@ export default function App() {
     }, [isLoggedIn, handleLogout]);
 
     const handleLoginSuccess = () => {
-        setLogoutSyncStatus("idle");
+        clearPendingLogout();
         setIsLoggedIn(true);
     };
 
