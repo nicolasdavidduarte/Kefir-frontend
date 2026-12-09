@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard.tsx";
 import {
@@ -7,8 +7,13 @@ import {
     setToken,
     removeUser,
     isTokenExpired,
-    getTokenRemainingTime, setUser,
+    getTokenRemainingTime,
+    setUser,
 } from "./auth/token";
+
+export type LogoutSyncStatus = "idle" | "syncing" | "failed";
+
+const LOGOUT_TIMEOUT_MS = 5000;
 
 function consumeOAuthHashToken(): void {
     if (!window.location.hash) {
@@ -26,6 +31,8 @@ function consumeOAuthHashToken(): void {
     setToken(token);
     if (name) {
         setUser(name);
+    } else {
+        removeUser();
     }
     window.history.replaceState(
         null,
@@ -46,19 +53,62 @@ export default function App() {
         return !!getToken();
     });
 
-    const handleLogout = useCallback(() => {
-        void fetch("/logout", {
-            method: "POST",
-            credentials: "include",
-        })
-            .catch((error: unknown) => {
-                console.error("Backend logout request failed:", error);
-            })
-            .finally(() => {
-                clearToken();
-                removeUser();
-                setIsLoggedIn(false);
+    const [logoutSyncStatus, setLogoutSyncStatus] = useState<LogoutSyncStatus>("idle");
+    const logoutAbortRef = useRef<AbortController | null>(null);
+
+    const syncBackendLogout = useCallback(async () => {
+        logoutAbortRef.current?.abort();
+        const controller = new AbortController();
+        logoutAbortRef.current = controller;
+
+        const timeoutId = window.setTimeout(() => {
+            controller.abort(new DOMException("Logout request timed out", "TimeoutError"));
+        }, LOGOUT_TIMEOUT_MS);
+
+        setLogoutSyncStatus("syncing");
+
+        try {
+            const response = await fetch("/logout", {
+                method: "POST",
+                credentials: "include",
+                signal: controller.signal,
             });
+
+            if (!response.ok) {
+                throw new Error(`Logout failed with status ${response.status}`);
+            }
+
+            if (logoutAbortRef.current === controller) {
+                setLogoutSyncStatus("idle");
+            }
+        } catch (error: unknown) {
+            if (logoutAbortRef.current === controller) {
+                console.error("Backend logout request failed:", error);
+                setLogoutSyncStatus("failed");
+            }
+        } finally {
+            window.clearTimeout(timeoutId);
+            if (logoutAbortRef.current === controller) {
+                logoutAbortRef.current = null;
+            }
+        }
+    }, []);
+
+    const handleLogout = useCallback(() => {
+        clearToken();
+        removeUser();
+        setIsLoggedIn(false);
+        void syncBackendLogout();
+    }, [syncBackendLogout]);
+
+    const handleRetryLogout = useCallback(() => {
+        void syncBackendLogout();
+    }, [syncBackendLogout]);
+
+    useEffect(() => {
+        return () => {
+            logoutAbortRef.current?.abort();
+        };
     }, []);
 
     useEffect(() => {
@@ -83,11 +133,20 @@ export default function App() {
     }, [isLoggedIn, handleLogout]);
 
     const handleLoginSuccess = () => {
+        setLogoutSyncStatus("idle");
         setIsLoggedIn(true);
     };
 
     return (
         <>
+            {logoutSyncStatus === "failed" && (
+                <div role="alert">
+                    <span>Could not complete sign-out on the server.</span>
+                    <button type="button" onClick={handleRetryLogout}>
+                        Retry
+                    </button>
+                </div>
+            )}
             {isLoggedIn ? (
                 <Dashboard onLogout={handleLogout} />
             ) : (
