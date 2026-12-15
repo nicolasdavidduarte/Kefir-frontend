@@ -49,7 +49,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
             tintedCtx.fillStyle = grayColor;
             tintedCtx.fillRect(0, 0, srcW, srcH);
 
-            // 2. Render tile at high DPI so downscaled edges stay sharp
+            // 2. Render tile at high DPI and wrap logos across all tile boundaries
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(tileW * dpr);
             canvas.height = Math.round(tileH * dpr);
@@ -63,19 +63,25 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
             ctx.clearRect(0, 0, tileW, tileH);
             ctx.globalAlpha = logoAlpha;
 
-            const positions = [
+            const baseCenters: Array<[number, number]> = [
                 [tileW * 0.25, tileH * 0.25],
                 [tileW * 0.75, tileH * 0.75],
-                [-tileW * 0.25, tileH * 0.75],
-                [tileW * 1.25, tileH * 0.75],
             ];
+            const offsets = [-1, 0, 1];
 
-            for (const [x, y] of positions) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate((-24 * Math.PI) / 180);
-                ctx.drawImage(tintedCanvas, -logoW / 2, -logoH / 2, logoW, logoH);
-                ctx.restore();
+            for (const [cx, cy] of baseCenters) {
+                for (const ox of offsets) {
+                    for (const oy of offsets) {
+                        const x = cx + ox * tileW;
+                        const y = cy + oy * tileH;
+
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate((-24 * Math.PI) / 180);
+                        ctx.drawImage(tintedCanvas, -logoW / 2, -logoH / 2, logoW, logoH);
+                        ctx.restore();
+                    }
+                }
             }
 
             setPatternUrl(canvas.toDataURL("image/png"));
