@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as React from "react";
 import { login } from "../api/authApi";
 import kefirLogo from "../assets/kefir_logo.png";
@@ -16,6 +16,75 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [patternUrl, setPatternUrl] = useState<string>("");
+
+    const logoAlpha = 0.35; // Adjust between 0 (transparent) and 1 (opaque)
+    const grayColor = "#94a3b8"; // Gray tint applied to the logo
+
+    useEffect(() => {
+        let active = true;
+        const img = new Image();
+        img.src = kefirLogo;
+        img.onload = () => {
+            if (!active) return;
+
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+            const tileW = 150;
+            const tileH = 112;
+            const logoW = 54;
+            const logoH = (srcH / srcW) * logoW;
+
+            // 1. Tint at full native resolution so no pixels are lost before scaling
+            const tintedCanvas = document.createElement("canvas");
+            tintedCanvas.width = srcW;
+            tintedCanvas.height = srcH;
+            const tintedCtx = tintedCanvas.getContext("2d");
+            if (!tintedCtx) return;
+
+            tintedCtx.drawImage(img, 0, 0, srcW, srcH);
+            tintedCtx.globalCompositeOperation = "source-in";
+            tintedCtx.fillStyle = grayColor;
+            tintedCtx.fillRect(0, 0, srcW, srcH);
+
+            // 2. Render tile at high DPI so downscaled edges stay sharp
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(tileW * dpr);
+            canvas.height = Math.round(tileH * dpr);
+
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            ctx.scale(dpr, dpr);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.clearRect(0, 0, tileW, tileH);
+            ctx.globalAlpha = logoAlpha;
+
+            const positions = [
+                [tileW * 0.25, tileH * 0.25],
+                [tileW * 0.75, tileH * 0.75],
+                [-tileW * 0.25, tileH * 0.75],
+                [tileW * 1.25, tileH * 0.75],
+            ];
+
+            for (const [x, y] of positions) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate((-24 * Math.PI) / 180);
+                ctx.drawImage(tintedCanvas, -logoW / 2, -logoH / 2, logoW, logoH);
+                ctx.restore();
+            }
+
+            setPatternUrl(canvas.toDataURL("image/png"));
+        };
+
+        return () => {
+            active = false;
+        };
+    }, [logoAlpha, grayColor]);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -40,7 +109,18 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
     }
 
     return (
-        <div style={styles.pageContainer}>
+        <div
+            style={{
+                ...styles.pageContainer,
+                ...(patternUrl
+                    ? {
+                        backgroundImage: `url(${patternUrl})`,
+                        backgroundRepeat: "repeat",
+                        backgroundSize: "150px 112px",
+                    }
+                    : {}),
+            }}
+        >
             <div style={{
                 ...styles.loginCard,
                 ...(isMobile ? styles.loginCardMobile : {})
